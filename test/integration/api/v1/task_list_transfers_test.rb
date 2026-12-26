@@ -79,6 +79,22 @@ class APIV1TaskListTransfersTest < ActionDispatch::IntegrationTest
     api_v1_adapter.assert_response_with_failure(:forbidden)
   end
 
+  test "create responds with 422 when the list is the inbox" do
+    sender = users(:one)
+    receiver = users(:two)
+    member!(receiver)
+
+    assert_no_difference "Task::List::Transfer.count" do
+      post(
+        api_v1_adapter.task__list_transfer_form_url(member!(sender).inbox, format: :json),
+        params: { task_list_transfer: { to_email: receiver.email } },
+        headers: api_v1_adapter.authorization_header(sender)
+      )
+    end
+
+    api_v1_adapter.assert_response_with_failure(:unprocessable_entity)
+  end
+
   private
 
   def create_transfer(from_user: users(:one), to_user: users(:two))

@@ -29,11 +29,11 @@ module UsersHelper
   def notification_message(notification)
     case [ notification.action, notification.notifiable ]
     in [ User::Notification::TRANSFER_REQUESTED, Task::List::Transfer => transfer ]
-      "#{transfer.transferred_by.username} wants to transfer list \"#{transfer.task_list.name}\" to you"
+      "#{transfer.transferred_by.username} wants to transfer list \"#{transfer.list.name}\" to you"
     in [ User::Notification::TRANSFER_ACCEPTED, Task::List::Transfer => transfer ]
-      "Your transfer of \"#{transfer.task_list.name}\" was accepted"
+      "Your transfer of \"#{transfer.list.name}\" was accepted"
     in [ User::Notification::TRANSFER_REJECTED, Task::List::Transfer => transfer ]
-      "Your transfer of \"#{transfer.task_list.name}\" was rejected"
+      "Your transfer of \"#{transfer.list.name}\" was rejected"
     in [ User::Notification::INVITATION_RECEIVED, Account::Invitation => invitation ]
       "You've been invited to join #{invitation.account.name}"
     in [ User::Notification::INVITATION_ACCEPTED, Account::Invitation => invitation ]

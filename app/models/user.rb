@@ -37,14 +37,10 @@ class User < ApplicationRecord
   generates_token_for(:email_confirmation, expires_in: 24.hours) { email }
 
   def initials
-    username = username.to_s
-
     return username[0, 2].upcase if username.present?
 
-    email = email.to_s
+    parts = email.to_s.split("@").first.to_s.split(/[._-]/)
 
-    parts = email.split("@").first.to_s.split(/[._-]/)
-
-    parts.size >= 2 ? "#{parts[0][0]}#{parts[1][0]}".upcase : email[0, 2].upcase
+    parts.size >= 2 ? "#{parts[0][0]}#{parts[1][0]}".upcase : email.to_s[0, 2].upcase
   end
 end

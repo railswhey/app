@@ -130,13 +130,14 @@ puts "  📋 Alice's lists: Inbox (#{alice_inbox.items.count}), Side Projects (#
 
 # ── Cross-user: transfer request (demo → alice) ─────────────────────────────
 unless Task::List::Transfer.exists?(list: empty_a)
-  Task::List::Transfer.create!(
+  transfer = Task::List::Transfer.new(
     list: empty_a,
     from_account: account,
     to_account: alice_account,
-    transferred_by: demo,
-    to_user: alice
+    transferred_by: demo
   )
+  transfer.facilitation.request(to: alice)
+  raise ActiveRecord::RecordInvalid.new(transfer) unless transfer.persisted?
   puts "  🔁 Transfer: demo offered 'Sandbox A' to alice (pending)"
 end
 

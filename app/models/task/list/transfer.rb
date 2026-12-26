@@ -25,6 +25,7 @@ class Task::List::Transfer < ApplicationRecord
   validates :task_list_id, uniqueness: { conditions: -> { pending }, message: "already has a pending transfer" }
   validate  :accounts_must_differ
   validate  :list_must_belong_to_from_account
+  validate  :list_must_not_be_inbox, on: :create
 
   def facilitation
     Facilitation.new(self)
@@ -50,5 +51,9 @@ class Task::List::Transfer < ApplicationRecord
     unless list.account_id == from_account_id
       errors.add(:list, "does not belong to source account")
     end
+  end
+
+  def list_must_not_be_inbox
+    errors.add(:list, "cannot be the inbox") if list&.inbox?
   end
 end
