@@ -325,6 +325,42 @@ class WebTaskListTransfersTest < ActionDispatch::IntegrationTest
     assert_redirected_to return_path
   end
 
+  # ── Account page (incoming transfers) ───────────────────────────────────
+
+  test "receiver sees the pending transfer on the account page" do
+    receiver = users(:two)
+    create_transfer(to_user: receiver)
+
+    web_adapter.sign_in(receiver)
+
+    get web_adapter.account__url
+    assert_response :ok
+    assert_select "button", "Accept"
+
+    # Invalid update renders the same page again
+    patch web_adapter.account__url, params: { account: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "button", "Accept"
+  end
+
+  # ── Inbox ───────────────────────────────────────────────────────────────
+
+  test "inbox cannot be transferred" do
+    sender = users(:one)
+    receiver = users(:two)
+    member!(receiver)
+
+    web_adapter.sign_in(sender)
+
+    assert_no_difference [ "Task::List::Transfer.count", "receiver.notifications.count" ] do
+      post web_adapter.task__list_transfer_form_url(member!(sender).inbox), params: {
+        task_list_transfer: { to_email: receiver.email }
+      }
+    end
+
+    assert_response :unprocessable_entity
+  end
+
   private
 
   def create_transfer(from_user: users(:one), to_user: users(:two))

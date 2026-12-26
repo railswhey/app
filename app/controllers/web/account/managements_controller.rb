@@ -7,7 +7,7 @@ class Web::Account::ManagementsController < Web::BaseController
     @account     = Current.account
     @memberships = @account.memberships.includes(:user).order(:role, :created_at)
     @invitations = @account.invitations.order(created_at: :desc)
-    @incoming_transfers = @account.incoming_transfers.pending.includes(:task_list, :from_account, :transferred_by)
+    @incoming_transfers = @account.incoming_transfers.pending.includes(:list, :from_account, :transferred_by)
   end
 
   def update
@@ -17,7 +17,7 @@ class Web::Account::ManagementsController < Web::BaseController
     else
       @memberships = @account.memberships.includes(:user).order(:role, :created_at)
       @invitations = @account.invitations.order(created_at: :desc)
-      @incoming_transfers = @account.incoming_transfers.pending.includes(:task_list, :from_account, :transferred_by)
+      @incoming_transfers = @account.incoming_transfers.pending.includes(:list, :from_account, :transferred_by)
       render :show, status: :unprocessable_entity
     end
   end

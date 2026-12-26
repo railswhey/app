@@ -93,4 +93,15 @@ class WebNavigationTest < ActionDispatch::IntegrationTest
     get web_adapter.account__url
     assert_response :ok
   end
+
+  test "avatar shows the user initials" do
+    user = users(:one)
+    member!(user)
+    web_adapter.sign_in(user)
+
+    get web_adapter.task__lists_url
+
+    assert_response :ok
+    assert_select "header .topbar-avatar", "US"
+  end
 end

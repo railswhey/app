@@ -187,6 +187,47 @@ class WebNotificationsTest < ActionDispatch::IntegrationTest
     assert_select ".notification-badge", "1"
   end
 
+  # ── Notification messages ────────────────────────────────────────────────
+
+  test "receiver reads the name of the list offered in a transfer" do
+    sender = users(:one)
+    receiver = users(:two)
+    list = create_task_list(member!(sender).account, name: "Transferable")
+    member!(receiver)
+
+    web_adapter.sign_in(sender)
+    post web_adapter.task__list_transfer_form_url(list), params: {
+      task_list_transfer: { to_email: receiver.email }
+    }
+
+    reset!
+    web_adapter.sign_in(receiver)
+    get web_adapter.notifications__url
+
+    assert_response :ok
+    assert_select ".notification-card", /userone wants to transfer list "Transferable" to you/
+  end
+
+  test "sender reads the name of the list when the transfer is answered" do
+    sender = users(:one)
+    receiver = users(:two)
+
+    { "accept" => "accepted", "reject" => "rejected" }.each do |action_type, answer|
+      transfer = create_transfer(from_user: sender, to_user: receiver)
+
+      reset!
+      web_adapter.sign_in(receiver)
+      patch web_adapter.task__list_transfer_url(transfer.token), params: { action_type: }
+
+      reset!
+      web_adapter.sign_in(sender)
+      get web_adapter.notifications__url
+
+      assert_response :ok
+      assert_select ".notification-card", /Your transfer of "Transfer Me" was #{answer}/
+    end
+  end
+
   private
 
   def create_transfer(from_user:, to_user:)
